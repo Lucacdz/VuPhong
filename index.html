@@ -29,20 +29,23 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-bottom: 90px;
+      padding-bottom: 100px;
     }
     h1 { font-size: 1.25rem; text-align: center; color: var(--accent); margin-bottom: 4px; }
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 12px; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
 
-    /* Sticky bottom bar */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: #111827ee; backdrop-filter: blur(8px);
+      background: #111827f2; backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      padding: 10px 12px; display: flex; gap: 8px; justify-content: center;
+      padding: 10px 12px 14px;
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
       z-index: 50; max-width: 480px; margin: 0 auto;
     }
-    .bottom-bar button { flex: 1; max-width: 160px; }
+    .bottom-bar .reason { font-size: 0.75rem; color: var(--muted); text-align: center; min-height: 1.1em; }
+    .bottom-bar .reason.error { color: #f87171; }
+    .bottom-bar .reason.ok { color: #4ade80; }
+    .bottom-bar button { width: 100%; max-width: 280px; padding: 13px; font-size: 1rem; }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab {
@@ -60,15 +63,23 @@
     }
     .card h2 { font-size: 0.95rem; margin-bottom: 10px; color: var(--accent); }
 
-    /* Palette - sticky */
+    .guide {
+      background: #0c1a2e; border: 1px solid #1e3a5f; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 0.84rem;
+    }
+    .guide strong { color: var(--accent); }
+    .guide ol { margin: 6px 0 0 18px; }
+    .guide li { margin: 3px 0; }
+
     .palette-wrap {
       position: sticky; top: 0; z-index: 20;
-      background: var(--bg); padding: 8px 0 10px;
-      border-bottom: 1px solid var(--border); margin: -10px -10px 12px; padding-left: 10px; padding-right: 10px;
+      background: var(--bg); padding: 8px 0 8px;
+      border-bottom: 1px solid var(--border); margin: -10px -10px 12px;
+      padding-left: 10px; padding-right: 10px;
     }
     .palette { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .swatch {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 11px;
       border: 3px solid transparent; cursor: pointer;
       box-shadow: 0 2px 8px #0006;
     }
@@ -83,26 +94,25 @@
     .swatch[data-c="L"] { background: var(--orange); }
     .swatch[data-c="R"] { background: var(--red); }
 
-    /* Face selector + big grid */
     .face-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
     }
     .face-tab {
       padding: 10px 4px; border-radius: 10px; border: 2px solid var(--border);
-      background: #0f172a; color: var(--text); font-weight: 700; font-size: 0.8rem;
+      background: #0f172a; color: var(--text); font-weight: 700; font-size: 0.78rem;
       cursor: pointer; text-align: center;
     }
     .face-tab.active { border-color: var(--accent); background: #0c4a6e; }
-    .face-tab.done::after { content: " ✓"; color: var(--green); }
+    .face-tab.done { border-color: #166534; }
+    .face-tab.done::after { content: " ✓"; color: #4ade80; }
 
     .big-face {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      max-width: 280px; margin: 0 auto 12px; aspect-ratio: 1;
+      max-width: 280px; margin: 0 auto 10px; aspect-ratio: 1;
     }
     .big-face .cell {
       border-radius: 10px; border: 2px solid #0005;
       cursor: pointer; min-height: 70px;
-      transition: transform 0.08s;
     }
     .big-face .cell:active { transform: scale(0.94); }
     .big-face .cell.center { outline: 2px dashed #fff6; outline-offset: -4px; }
@@ -116,25 +126,30 @@
     }
     .mini-face div { width: 14px; height: 14px; border-radius: 3px; }
 
-    /* Camera */
     .cam-box {
       position: relative; width: 100%; max-width: 340px; margin: 0 auto 10px;
       aspect-ratio: 1; background: #000; border-radius: 14px; overflow: hidden;
     }
     #video { width: 100%; height: 100%; object-fit: cover; }
     #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .cam-prompt {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, #000c);
+      padding: 28px 12px 14px; text-align: center; font-weight: 700;
+      font-size: 0.95rem; color: #fff; pointer-events: none;
+    }
     .cam-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
-    .face-select { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 
-    button, .btn {
+    button {
       padding: 11px 14px; border: none; border-radius: 11px;
       font-weight: 700; font-size: 0.9rem; cursor: pointer;
       background: var(--accent); color: #0f172a;
     }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #334155; color: var(--text); }
     button.danger { background: #b91c1c; color: #fff; }
     button.success { background: #16a34a; color: #fff; }
+    button.success:disabled { background: #14532d; color: #86efac88; }
 
     .status { text-align: center; font-size: 0.85rem; color: var(--muted); margin: 8px 0; min-height: 1.3em; }
     .status.error { color: #f87171; }
@@ -157,10 +172,10 @@
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
       justify-content: center; margin-top: 12px;
     }
-    .player input[type=range] { width: 120px; accent-color: var(--accent); }
+    .player input[type=range] { width: 110px; accent-color: var(--accent); }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; text-align: center; }
 
-    .loading { text-align: center; padding: 16px; color: var(--muted); }
+    .loading { text-align: center; padding: 14px; color: var(--muted); }
     .spinner {
       width: 26px; height: 26px; border: 3px solid var(--border);
       border-top-color: var(--accent); border-radius: 50%;
@@ -168,11 +183,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Simple 3D cube preview */
-    .cube-scene {
-      width: 180px; height: 180px; margin: 12px auto;
-      perspective: 600px;
-    }
+    .cube-scene { width: 180px; height: 180px; margin: 12px auto; perspective: 600px; }
     .cube3d {
       width: 100%; height: 100%; position: relative;
       transform-style: preserve-3d;
@@ -199,11 +210,22 @@
     }
     .color-legend span { display: inline-flex; align-items: center; gap: 3px; }
     .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .count-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      margin: 8px 0; font-size: 0.75rem;
+    }
+    .count-item {
+      padding: 4px 8px; border-radius: 8px; background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .count-item.bad { border-color: #f87171; color: #f87171; }
+    .count-item.good { border-color: #4ade80; color: #4ade80; }
   </style>
 </head>
 <body>
   <h1>🧩 Giải Rubik 3×3</h1>
-  <p class="subtitle">Chọn màu tay hoặc quét camera · Kociemba ~20 bước</p>
+  <p class="subtitle">Tô màu tay hoặc quét camera · ~20 bước</p>
 
   <div class="tabs">
     <button class="tab active" data-tab="manual">Chọn màu</button>
@@ -211,8 +233,17 @@
     <button class="tab" data-tab="solve">Giải &amp; Xem</button>
   </div>
 
-  <!-- ========== MANUAL ========== -->
+  <!-- MANUAL -->
   <div id="panel-manual" class="panel active">
+    <div class="guide">
+      <strong>Cách cầm khối (rất quan trọng):</strong>
+      <ol>
+        <li>Đặt mặt <b style="color:var(--white)">Trắng</b> lên trên (U)</li>
+        <li>Mặt <b style="color:var(--green)">Xanh lá</b> hướng về phía bạn (F)</li>
+        <li>Lúc đó: phải = Đỏ (R), trái = Cam (L), sau = Xanh dương (B), dưới = Vàng (D)</li>
+      </ol>
+    </div>
+
     <div class="palette-wrap">
       <div class="palette" id="palette">
         <div class="swatch selected" data-c="U" title="Trắng"></div>
@@ -244,26 +275,35 @@
       </div>
 
       <div class="big-face" id="big-face"></div>
-      <p class="hint">Ô giữa = màu tâm (không đổi). Bấm ô để tô màu đang chọn.</p>
+      <p class="hint">Ô giữa = màu tâm (không đổi). Bấm ô để tô màu đang chọn ở trên.</p>
 
+      <div class="count-bar" id="count-bar"></div>
       <div class="mini-net" id="mini-net"></div>
 
       <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
         <button class="secondary" id="btn-clear-face">Xóa mặt này</button>
-        <button class="secondary" id="btn-solved">Đã giải</button>
+        <button class="secondary" id="btn-solved">Đặt đã giải</button>
         <button class="secondary" id="btn-reset-all">Xóa hết</button>
       </div>
     </div>
   </div>
 
-  <!-- ========== CAMERA ========== -->
+  <!-- CAMERA -->
   <div id="panel-camera" class="panel">
+    <div class="guide">
+      <strong>Hướng dẫn quét:</strong>
+      <ol>
+        <li>Bật camera → chọn mặt (hoặc để tự chạy theo thứ tự)</li>
+        <li>Cầm khối <b>Trắng trên, Xanh lá trước</b></li>
+        <li>Đưa đúng mặt vào khung, giữ yên → bấm <b>Chụp mặt</b></li>
+        <li>Ứng dụng sẽ bảo bạn xoay sang mặt tiếp theo</li>
+      </ol>
+    </div>
     <div class="card">
-      <h2>Quét từng mặt</h2>
-      <p class="hint">Đưa <b>một mặt</b> vào khung vuông, giữ thẳng &amp; đủ sáng, bấm Chụp. Sửa lại ở tab Chọn màu nếu sai.</p>
       <div class="cam-box">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
+        <div class="cam-prompt" id="cam-prompt">Bật camera để bắt đầu</div>
       </div>
       <div class="cam-controls">
         <button id="btn-start-cam">Bật camera</button>
@@ -271,32 +311,37 @@
         <button id="btn-stop-cam" class="danger" disabled>Tắt</button>
       </div>
       <label style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:0.85rem;margin:6px 0">
-        <input type="checkbox" id="mirror-toggle" /> Lật gương (selfie)
+        <input type="checkbox" id="mirror-toggle" /> Lật gương (camera trước)
       </label>
-      <div class="face-select" id="cam-face-select">
-        <button class="face-tab active" data-face="U">U</button>
-        <button class="face-tab" data-face="R">R</button>
-        <button class="face-tab" data-face="F">F</button>
-        <button class="face-tab" data-face="D">D</button>
-        <button class="face-tab" data-face="L">L</button>
-        <button class="face-tab" data-face="B">B</button>
+      <label style="display:flex;align-items:center;gap:8px;justify-content:center;font-size:0.85rem;margin:4px 0 8px">
+        <input type="checkbox" id="auto-next" checked /> Tự chuyển mặt sau khi chụp
+      </label>
+      <div class="face-tabs" id="cam-face-select" style="margin-top:4px">
+        <button class="face-tab active" data-face="U">1.U</button>
+        <button class="face-tab" data-face="R">2.R</button>
+        <button class="face-tab" data-face="F">3.F</button>
+        <button class="face-tab" data-face="D">4.D</button>
+        <button class="face-tab" data-face="L">5.L</button>
+        <button class="face-tab" data-face="B">6.B</button>
       </div>
       <p class="status" id="cam-status">Chưa bật camera</p>
+      <p class="hint" id="turn-hint"></p>
     </div>
   </div>
 
-  <!-- ========== SOLVE ========== -->
+  <!-- SOLVE -->
   <div id="panel-solve" class="panel">
     <div class="card">
       <h2>Kiểm tra &amp; Giải</h2>
-      <div class="status" id="validate-status">Nhấn Kiểm tra hoặc Giải</div>
+      <div class="status" id="validate-status">Đang chờ...</div>
+      <div class="count-bar" id="count-bar-solve"></div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
-        <button class="secondary" id="btn-validate">Kiểm tra</button>
+        <button class="secondary" id="btn-validate">Kiểm tra màu</button>
         <button id="btn-solve" class="success" disabled>Giải Rubik</button>
       </div>
       <div id="solver-loading" class="loading" style="display:none">
         <div class="spinner"></div>
-        <div>Khởi tạo bộ giải lần đầu (3–6 giây)...</div>
+        <div id="solver-load-text">Khởi tạo bộ giải (3–8 giây lần đầu)...</div>
       </div>
 
       <div id="solution-area" style="display:none">
@@ -305,13 +350,12 @@
         <p class="status" id="step-status"></p>
         <div class="solution-box" id="solution-text"></div>
         <div class="moves-list" id="moves-list"></div>
-
         <div class="player">
           <button class="secondary" id="btn-prev">◀</button>
           <button id="btn-play">▶ Phát</button>
           <button class="secondary" id="btn-next">▶</button>
           <label style="font-size:0.8rem;color:var(--muted)">Tốc độ
-            <input type="range" id="speed" min="200" max="1500" value="600" step="100" />
+            <input type="range" id="speed" min="250" max="1600" value="700" step="50" />
           </label>
         </div>
         <p class="hint">U trên · D dưới · F trước · B sau · L trái · R phải<br>' = ngược chiều · 2 = 180°</p>
@@ -319,8 +363,8 @@
     </div>
   </div>
 
-  <!-- Sticky Solve button -->
   <div class="bottom-bar">
+    <div class="reason" id="bottom-reason">Đang khởi tạo bộ giải...</div>
     <button id="btn-solve-bottom" class="success" disabled>Giải Rubik</button>
   </div>
 
@@ -336,7 +380,19 @@
       R: { name: 'Đỏ', hex: '#ef4444' },
     };
     const FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
-    const FACE_LABEL = { U:'U Trắng', R:'R Đỏ', F:'F Xanh lá', D:'D Vàng', L:'L Cam', B:'B Xanh dương' };
+    const SCAN_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
+    const TURN_HINT = {
+      U: 'Giữ Trắng trên, đưa mặt Trắng (U) vào khung',
+      R: 'Xoay khối sang phải → đưa mặt Đỏ (R) vào khung',
+      F: 'Xoay để mặt Xanh lá (F) hướng camera',
+      D: 'Lật khối → đưa mặt Vàng (D) vào khung',
+      L: 'Xoay khối sang trái → đưa mặt Cam (L) vào khung',
+      B: 'Xoay khối ra sau → đưa mặt Xanh dương (B) vào khung',
+    };
+    const FACE_LABEL = {
+      U:'U Trắng', R:'R Đỏ', F:'F Xanh lá',
+      D:'D Vàng', L:'L Cam', B:'B Xanh dương'
+    };
 
     let state = {};
     FACE_ORDER.forEach(f => { state[f] = Array(9).fill(f); });
@@ -346,25 +402,24 @@
     let solverReady = false;
     let stream = null;
     let mirror = false;
-
-    // Solution playback
     let solutionMoves = [];
     let playIndex = 0;
     let playTimer = null;
-    let playSpeed = 600;
-    let cubeForAnim = null;
+    let playSpeed = 700;
 
-    // ===== Tabs =====
+    // Tabs
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'camera') updateCamPrompt();
+        updateSolveButtons();
       });
     });
 
-    // ===== Palette =====
+    // Palette
     document.getElementById('palette').addEventListener('click', e => {
       const s = e.target.closest('.swatch');
       if (!s) return;
@@ -373,7 +428,6 @@
       currentColor = s.dataset.c;
     });
 
-    // ===== Big face editor =====
     function renderBigFace() {
       const el = document.getElementById('big-face');
       el.innerHTML = '';
@@ -381,13 +435,13 @@
         const cell = document.createElement('div');
         cell.className = 'cell' + (i === 4 ? ' center' : '');
         cell.style.background = COLORS[state[currentFace][i]]?.hex || '#333';
-        cell.dataset.idx = i;
         cell.addEventListener('click', () => {
           if (i === 4) return;
           state[currentFace][i] = currentColor;
           cell.style.background = COLORS[currentColor].hex;
           renderMiniNet();
           updateFaceTabs();
+          updateCounts();
           updateSolveButtons();
         });
         el.appendChild(cell);
@@ -417,46 +471,67 @@
       });
     }
 
+    function colorCounts() {
+      const counts = { U:0, D:0, F:0, B:0, L:0, R:0 };
+      for (const f of FACE_ORDER)
+        for (const c of state[f]) if (c) counts[c]++;
+      return counts;
+    }
+
+    function updateCounts() {
+      const counts = colorCounts();
+      const html = FACE_ORDER.map(f => {
+        const n = counts[f];
+        const cls = n === 9 ? 'good' : 'bad';
+        return `<span class="count-item ${cls}">${COLORS[f].name}: ${n}/9</span>`;
+      }).join('');
+      document.getElementById('count-bar').innerHTML = html;
+      const el2 = document.getElementById('count-bar-solve');
+      if (el2) el2.innerHTML = html;
+    }
+
     function updateFaceTabs() {
       document.querySelectorAll('#face-tabs .face-tab, #cam-face-select .face-tab').forEach(btn => {
         const f = btn.dataset.face;
         const done = state[f].every(c => c);
         btn.classList.toggle('done', done);
-        btn.classList.toggle('active', f === currentFace || (btn.closest('#cam-face-select') && f === currentFace));
+        const isActive = (btn.closest('#face-tabs') && f === currentFace) ||
+                         (btn.closest('#cam-face-select') && f === currentFace);
+        btn.classList.toggle('active', !!isActive);
       });
+    }
+
+    function setCurrentFace(f) {
+      currentFace = f;
+      updateFaceTabs();
+      renderBigFace();
+      updateCamPrompt();
     }
 
     document.getElementById('face-tabs').addEventListener('click', e => {
       const btn = e.target.closest('.face-tab');
-      if (!btn) return;
-      currentFace = btn.dataset.face;
-      updateFaceTabs();
-      renderBigFace();
+      if (btn) setCurrentFace(btn.dataset.face);
     });
-
     document.getElementById('cam-face-select').addEventListener('click', e => {
       const btn = e.target.closest('.face-tab');
-      if (!btn) return;
-      currentFace = btn.dataset.face;
-      updateFaceTabs();
-      renderBigFace();
+      if (btn) setCurrentFace(btn.dataset.face);
     });
 
     document.getElementById('btn-clear-face').onclick = () => {
       state[currentFace] = Array(9).fill(null);
       state[currentFace][4] = currentFace;
-      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateSolveButtons();
+      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateCounts(); updateSolveButtons();
     };
     document.getElementById('btn-solved').onclick = () => {
       FACE_ORDER.forEach(f => { state[f] = Array(9).fill(f); });
-      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateSolveButtons();
+      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateCounts(); updateSolveButtons();
     };
     document.getElementById('btn-reset-all').onclick = () => {
       FACE_ORDER.forEach(f => { state[f] = Array(9).fill(null); state[f][4] = f; });
-      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateSolveButtons();
+      renderBigFace(); renderMiniNet(); updateFaceTabs(); updateCounts(); updateSolveButtons();
     };
 
-    // ===== Validation & Solve =====
+    // Validation
     function getFaceletString() {
       let s = '';
       for (const f of FACE_ORDER) {
@@ -469,30 +544,52 @@
     }
 
     function validate() {
-      const counts = { U:0,D:0,F:0,B:0,L:0,R:0 };
+      const counts = colorCounts();
       for (const f of FACE_ORDER) {
-        for (const c of state[f]) if (c) counts[c]++;
-        if (state[f][4] !== f) return { ok:false, msg:`Ô giữa mặt ${f} phải là ${COLORS[f].name}` };
+        if (state[f][4] !== f)
+          return { ok:false, msg: `Ô giữa mặt ${f} phải là ${COLORS[f].name}` };
       }
-      if (Object.values(counts).some(n => n !== 9)) {
-        const d = FACE_ORDER.map(f => `${COLORS[f].name}:${counts[f]}`).join(' ');
-        return { ok:false, msg:'Mỗi màu phải đúng 9 ô. ' + d };
+      const bad = FACE_ORDER.filter(f => counts[f] !== 9);
+      if (bad.length) {
+        return {
+          ok: false,
+          msg: 'Mỗi màu phải đúng 9 ô. Sai: ' + bad.map(f => COLORS[f].name + '=' + counts[f]).join(', ')
+        };
       }
       const facelets = getFaceletString();
-      if (!facelets) return { ok:false, msg:'Còn ô chưa tô.' };
+      if (!facelets) return { ok:false, msg: 'Còn ô chưa tô màu.' };
       try {
         Cube.fromString(facelets);
-        return { ok:true, msg:'Hợp lệ · Có thể giải', facelets };
+        return { ok:true, msg: 'Màu hợp lệ · Có thể giải', facelets };
       } catch (e) {
-        return { ok:false, msg:'Lỗi: ' + e.message };
+        return { ok:false, msg: 'Lỗi cấu hình: ' + e.message };
       }
     }
 
     function updateSolveButtons() {
       const r = validate();
-      const ok = r.ok && solverReady;
-      document.getElementById('btn-solve').disabled = !ok;
-      document.getElementById('btn-solve-bottom').disabled = !ok;
+      const reasonEl = document.getElementById('bottom-reason');
+      const btn1 = document.getElementById('btn-solve');
+      const btn2 = document.getElementById('btn-solve-bottom');
+
+      if (!solverReady) {
+        reasonEl.textContent = 'Đang khởi tạo bộ giải... vui lòng chờ';
+        reasonEl.className = 'reason';
+        btn1.disabled = true;
+        btn2.disabled = true;
+        return;
+      }
+      if (!r.ok) {
+        reasonEl.textContent = r.msg;
+        reasonEl.className = 'reason error';
+        btn1.disabled = true;
+        btn2.disabled = true;
+        return;
+      }
+      reasonEl.textContent = 'Sẵn sàng · Bấm Giải Rubik';
+      reasonEl.className = 'reason ok';
+      btn1.disabled = false;
+      btn2.disabled = false;
     }
 
     document.getElementById('btn-validate').onclick = () => {
@@ -500,37 +597,41 @@
       const el = document.getElementById('validate-status');
       el.textContent = r.msg;
       el.className = 'status ' + (r.ok ? 'ok' : 'error');
+      updateCounts();
       updateSolveButtons();
     };
 
     function doSolve() {
+      updateSolveButtons();
       const r = validate();
+      if (!solverReady) {
+        alert('Bộ giải chưa sẵn sàng. Đợi vài giây rồi thử lại.');
+        return;
+      }
       if (!r.ok) {
         document.getElementById('validate-status').textContent = r.msg;
         document.getElementById('validate-status').className = 'status error';
-        // switch to solve tab to show message
         document.querySelector('[data-tab="solve"]').click();
         return;
       }
       document.querySelector('[data-tab="solve"]').click();
       try {
         const cube = Cube.fromString(r.facelets);
-        cubeForAnim = cube.clone ? cube.clone() : Cube.fromString(r.facelets);
         if (cube.isSolved()) {
           showSolution([]);
-          document.getElementById('validate-status').textContent = 'Khối đã giải sẵn!';
+          document.getElementById('validate-status').textContent = 'Khối đã được giải!';
           document.getElementById('validate-status').className = 'status ok';
           return;
         }
         const alg = cube.solve();
         const moves = alg.trim().split(/\s+/).filter(Boolean);
         showSolution(moves);
-        document.getElementById('validate-status').textContent = 'Đã tìm lời giải.';
+        document.getElementById('validate-status').textContent = 'Đã tìm lời giải · ' + moves.length + ' bước';
         document.getElementById('validate-status').className = 'status ok';
         renderCube3D(state);
       } catch (e) {
         document.getElementById('validate-status').textContent =
-          'Không giải được (có thể góc xoắn / cạnh lật): ' + e.message;
+          'Không giải được (góc xoắn / cạnh lật / màu sai): ' + e.message;
         document.getElementById('validate-status').className = 'status error';
         document.getElementById('solution-area').style.display = 'none';
       }
@@ -552,7 +653,6 @@
         const chip = document.createElement('span');
         chip.className = 'move-chip';
         chip.textContent = m;
-        chip.dataset.i = i;
         list.appendChild(chip);
       });
       highlightMove(0);
@@ -568,24 +668,22 @@
     }
 
     function applyMoveVisual(move) {
-      // Rotate the whole cube3d for feedback
       const el = document.getElementById('cube3d');
       const map = {
-        'U': 'rotateY(-90deg)', 'U\'': 'rotateY(90deg)', 'U2': 'rotateY(180deg)',
-        'D': 'rotateY(90deg)', 'D\'': 'rotateY(-90deg)', 'D2': 'rotateY(180deg)',
-        'R': 'rotateX(-90deg)', 'R\'': 'rotateX(90deg)', 'R2': 'rotateX(180deg)',
-        'L': 'rotateX(90deg)', 'L\'': 'rotateX(-90deg)', 'L2': 'rotateX(180deg)',
-        'F': 'rotateZ(90deg)', 'F\'': 'rotateZ(-90deg)', 'F2': 'rotateZ(180deg)',
-        'B': 'rotateZ(-90deg)', 'B\'': 'rotateZ(90deg)', 'B2': 'rotateZ(180deg)',
+        'U': 'rotateY(-90deg)', "U'": 'rotateY(90deg)', 'U2': 'rotateY(180deg)',
+        'D': 'rotateY(90deg)', "D'": 'rotateY(-90deg)', 'D2': 'rotateY(180deg)',
+        'R': 'rotateX(-90deg)', "R'": 'rotateX(90deg)', 'R2': 'rotateX(180deg)',
+        'L': 'rotateX(90deg)', "L'": 'rotateX(-90deg)', 'L2': 'rotateX(180deg)',
+        'F': 'rotateZ(90deg)', "F'": 'rotateZ(-90deg)', 'F2': 'rotateZ(180deg)',
+        'B': 'rotateZ(-90deg)', "B'": 'rotateZ(90deg)', 'B2': 'rotateZ(180deg)',
       };
       const base = 'rotateX(-25deg) rotateY(35deg)';
-      const extra = map[move] || '';
-      el.style.transition = `transform ${playSpeed * 0.7}ms ease`;
-      el.style.transform = `${base} ${extra}`;
+      el.style.transition = `transform ${playSpeed * 0.65}ms ease`;
+      el.style.transform = `${base} ${map[move] || ''}`;
       setTimeout(() => {
-        el.style.transition = 'transform 0.15s ease';
+        el.style.transition = 'transform 0.12s ease';
         el.style.transform = base;
-      }, playSpeed * 0.75);
+      }, playSpeed * 0.7);
     }
 
     function stepTo(i) {
@@ -599,9 +697,7 @@
 
     document.getElementById('btn-next').onclick = () => {
       if (playIndex < solutionMoves.length - 1) stepTo(playIndex + 1);
-      else if (playIndex === solutionMoves.length - 1) {
-        document.getElementById('step-status').textContent = 'Đã hết bước!';
-      }
+      else document.getElementById('step-status').textContent = 'Đã hết bước!';
     };
     document.getElementById('btn-prev').onclick = () => {
       if (playIndex > 0) stepTo(playIndex - 1);
@@ -611,7 +707,6 @@
       if (playTimer) { clearInterval(playTimer); playTimer = null; }
       document.getElementById('btn-play').textContent = '▶ Phát';
     }
-
     document.getElementById('btn-play').onclick = () => {
       if (playTimer) { stopPlay(); return; }
       if (!solutionMoves.length) return;
@@ -626,16 +721,11 @@
         stepTo(playIndex + 1);
       }, playSpeed);
     };
-
     document.getElementById('speed').oninput = e => {
       playSpeed = +e.target.value;
-      if (playTimer) {
-        stopPlay();
-        document.getElementById('btn-play').click();
-      }
+      if (playTimer) { stopPlay(); document.getElementById('btn-play').click(); }
     };
 
-    // ===== 3D preview =====
     function renderCube3D(st) {
       const root = document.getElementById('cube3d');
       root.innerHTML = '';
@@ -655,6 +745,20 @@
     const video = document.getElementById('video');
     const overlay = document.getElementById('overlay');
     const octx = overlay.getContext('2d');
+
+    function updateCamPrompt() {
+      const p = document.getElementById('cam-prompt');
+      const h = document.getElementById('turn-hint');
+      if (!stream) {
+        p.textContent = 'Bật camera để bắt đầu';
+        h.textContent = '';
+        return;
+      }
+      p.textContent = `Chụp mặt ${FACE_LABEL[currentFace]}`;
+      h.textContent = TURN_HINT[currentFace] || '';
+      document.getElementById('cam-status').textContent =
+        `Đang chờ chụp: ${FACE_LABEL[currentFace]}`;
+    }
 
     document.getElementById('mirror-toggle').onchange = e => {
       mirror = e.target.checked;
@@ -682,7 +786,7 @@
         octx.lineTo(x0 + size, y0 + i * cell);
         octx.stroke();
       }
-      octx.fillStyle = 'rgba(56,189,248,0.85)';
+      octx.fillStyle = 'rgba(56,189,248,0.9)';
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
         octx.beginPath();
         octx.arc(x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell, 5, 0, Math.PI * 2);
@@ -707,8 +811,11 @@
         video.style.transform = mirror ? 'scaleX(-1)' : 'none';
         document.getElementById('btn-capture').disabled = false;
         document.getElementById('btn-stop-cam').disabled = false;
-        document.getElementById('cam-status').textContent = 'Camera sẵn sàng · Chọn mặt rồi Chụp';
         document.getElementById('cam-status').className = 'status ok';
+        // start from first incomplete face
+        const next = SCAN_ORDER.find(f => !state[f].every(c => c)) || 'U';
+        setCurrentFace(next);
+        updateCamPrompt();
         loopOverlay();
       } catch (e) {
         document.getElementById('cam-status').textContent = 'Lỗi camera: ' + e.message;
@@ -724,9 +831,10 @@
       document.getElementById('btn-capture').disabled = true;
       document.getElementById('btn-stop-cam').disabled = true;
       document.getElementById('cam-status').textContent = 'Đã tắt camera';
+      document.getElementById('cam-prompt').textContent = 'Bật camera để bắt đầu';
+      document.getElementById('turn-hint').textContent = '';
     };
 
-    // Better color matching using HSL distance
     function rgbToHsl(r, g, b) {
       r /= 255; g /= 255; b /= 255;
       const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -738,54 +846,44 @@
         switch (max) {
           case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
           case g: h = ((b - r) / d + 2); break;
-          case b: h = ((r - g) / d + 4); break;
+          default: h = ((r - g) / d + 4); break;
         }
         h /= 6;
       }
       return [h * 360, s * 100, l * 100];
     }
 
-    // Reference HSL for typical Rubik stickers
     const REF_HSL = {
-      U: [0, 0, 92],      // white
-      D: [50, 95, 55],    // yellow
-      F: [140, 70, 45],   // green
-      B: [215, 80, 55],   // blue
-      L: [25, 90, 55],    // orange
-      R: [0, 80, 55],     // red
+      U: [0, 0, 92],
+      D: [50, 95, 55],
+      F: [140, 70, 45],
+      B: [215, 80, 55],
+      L: [25, 90, 55],
+      R: [0, 80, 55],
     };
 
     function nearestColor(r, g, b) {
       const [h, s, l] = rgbToHsl(r, g, b);
-      // White / dark special cases
-      if (l > 78 && s < 25) return 'U';
-      if (l < 18) return 'U'; // very dark → treat carefully, but prefer white center check later
-
+      if (l > 78 && s < 28) return 'U';
+      if (s < 18 && l > 55) return 'U';
       let best = 'R', bestD = Infinity;
       for (const [k, [rh, rs, rl]] of Object.entries(REF_HSL)) {
         if (k === 'U') continue;
         let dh = Math.abs(h - rh);
         if (dh > 180) dh = 360 - dh;
-        // weight hue more when saturation high
-        const d = dh * (s / 100) * 1.8 + Math.abs(s - rs) * 0.35 + Math.abs(l - rl) * 0.5;
+        const d = dh * (s / 100) * 1.9 + Math.abs(s - rs) * 0.35 + Math.abs(l - rl) * 0.45;
         if (d < bestD) { bestD = d; best = k; }
       }
-      // low saturation high lightness already handled as white
-      if (s < 20 && l > 55) return 'U';
       return best;
     }
 
     document.getElementById('btn-capture').onclick = () => {
       if (!video.videoWidth) return;
       const tmp = document.createElement('canvas');
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
+      const vw = video.videoWidth, vh = video.videoHeight;
       tmp.width = vw; tmp.height = vh;
       const tctx = tmp.getContext('2d');
-      if (mirror) {
-        tctx.translate(vw, 0);
-        tctx.scale(-1, 1);
-      }
+      if (mirror) { tctx.translate(vw, 0); tctx.scale(-1, 1); }
       tctx.drawImage(video, 0, 0);
 
       const size = Math.min(vw, vh) * 0.7;
@@ -804,7 +902,6 @@
           const w = Math.min(tmp.width - x1, Math.floor(sampleR * 2));
           const h = Math.min(tmp.height - y1, Math.floor(sampleR * 2));
           const data = tctx.getImageData(x1, y1, w, h).data;
-          // median-ish: average after discarding extremes roughly by using average
           let rs = 0, gs = 0, bs = 0, n = 0;
           for (let i = 0; i < data.length; i += 4) {
             rs += data[i]; gs += data[i+1]; bs += data[i+2]; n++;
@@ -812,38 +909,68 @@
           faceColors.push(nearestColor(rs / n, gs / n, bs / n));
         }
       }
-      faceColors[4] = currentFace; // force center
+      faceColors[4] = currentFace;
       state[currentFace] = faceColors;
       renderBigFace();
       renderMiniNet();
       updateFaceTabs();
+      updateCounts();
       updateSolveButtons();
-      document.getElementById('cam-status').textContent =
-        `Đã chụp ${FACE_LABEL[currentFace]}. Kiểm tra / sửa ở tab Chọn màu nếu cần.`;
-      document.getElementById('cam-status').className = 'status ok';
+
+      const auto = document.getElementById('auto-next').checked;
+      const idx = SCAN_ORDER.indexOf(currentFace);
+      let msg = `Đã chụp ${FACE_LABEL[currentFace]}.`;
+      if (auto && idx < SCAN_ORDER.length - 1) {
+        const next = SCAN_ORDER[idx + 1];
+        setCurrentFace(next);
+        msg += ` → Xoay khối, chụp mặt ${FACE_LABEL[next]}`;
+        document.getElementById('cam-status').textContent = msg;
+        document.getElementById('cam-status').className = 'status ok';
+        updateCamPrompt();
+      } else if (auto && idx === SCAN_ORDER.length - 1) {
+        document.getElementById('cam-status').textContent = 'Đã chụp đủ 6 mặt! Kiểm tra màu rồi bấm Giải.';
+        document.getElementById('cam-status').className = 'status ok';
+        document.getElementById('cam-prompt').textContent = 'Hoàn tất 6 mặt';
+        document.getElementById('turn-hint').textContent = 'Sang tab Chọn màu để sửa nếu sai, rồi bấm Giải Rubik';
+        updateSolveButtons();
+      } else {
+        document.getElementById('cam-status').textContent = msg + ' Kiểm tra / chọn mặt khác.';
+        document.getElementById('cam-status').className = 'status ok';
+      }
     };
 
-    // ===== Init solver =====
+    // Solver init — more robust
     function initSolver() {
       const loadEl = document.getElementById('solver-loading');
+      const loadText = document.getElementById('solver-load-text');
       loadEl.style.display = 'block';
+      document.getElementById('bottom-reason').textContent = 'Đang khởi tạo bộ giải...';
+
+      // Give UI time to paint, then init
       setTimeout(() => {
         try {
+          if (typeof Cube === 'undefined' || !Cube.initSolver) {
+            throw new Error('Không tải được thư viện cubejs (kiểm tra mạng)');
+          }
           Cube.initSolver();
           solverReady = true;
           loadEl.style.display = 'none';
+          document.getElementById('validate-status').textContent = 'Bộ giải đã sẵn sàng.';
+          document.getElementById('validate-status').className = 'status ok';
           updateSolveButtons();
-          document.getElementById('validate-status').textContent = 'Bộ giải sẵn sàng.';
         } catch (e) {
-          loadEl.innerHTML = '<div class="status error">Lỗi: ' + e.message + '</div>';
+          loadText.textContent = 'Lỗi khởi tạo: ' + e.message + '. Thử tải lại trang.';
+          document.getElementById('bottom-reason').textContent = 'Lỗi bộ giải — tải lại trang';
+          document.getElementById('bottom-reason').className = 'reason error';
         }
-      }, 30);
+      }, 80);
     }
 
     // Boot
     renderBigFace();
     renderMiniNet();
     updateFaceTabs();
+    updateCounts();
     window.addEventListener('load', initSolver);
   </script>
 </body>
