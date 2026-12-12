@@ -1,301 +1,810 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<title>Bio của VuPhong</title>
-
-<style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giải Rubik 3x3 - Quét camera / Chọn màu</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --white: #f8fafc;
+      --yellow: #facc15;
+      --red: #ef4444;
+      --orange: #f97316;
+      --green: #22c55e;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-        margin: 0;
-        font-family: "Arial", sans-serif;
-        background: #0b0f2f;
-        color: white;
-        text-align: center;
-        height: 100vh;
-        overflow-x: hidden;
-        transition: 0.4s;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
     }
-    body.light {
-        background: #f4f4f4;
-        color: #111;
+    h1 {
+      font-size: 1.35rem;
+      text-align: center;
+      margin-bottom: 8px;
+      color: var(--accent);
     }
-
-    /* Nút chuyển chế độ */
-    #themeToggle {
-        position: fixed;
-        top: 15px;
-        right: 15px;
-        font-size: 28px;
-        cursor: pointer;
-        z-index: 9999;
-        user-select: none;
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
     }
-
-    .container {
-        margin-top: 20px;
-        animation: fadeIn 1.5s ease-in-out;
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-
-    /* Ảnh bìa */
-    .cover-container {
-        width: 90%;
-        max-width: 500px;
-        height: 180px;
-        margin: 0 auto;
-        border-radius: 15px;
-        overflow: hidden;
-        box-shadow: 0 0 25px rgba(0, 234, 255, 0.3);
-        margin-bottom: 30px;
-        position: relative;
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
     }
-
-    .cover-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s;
+    .tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
     }
-
-    .cover-container:hover .cover-img {
-        transform: scale(1.05);
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-
-    /* Avatar Neon */
-    .avatar-container {
-        position: relative;
-        margin-top: -100px;
-        z-index: 2;
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--accent);
     }
-
-    .avatar {
-        width: 180px;
-        height: 180px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 4px solid #00eaff;
-        box-shadow: 0 0 20px #00eaff;
-        animation: neonPulse 2s infinite alternate;
-        background-color: #0b0f2f;
-        padding: 5px;
+    /* Color palette */
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
     }
-
-    @keyframes neonPulse {
-        0% { box-shadow: 0 0 15px #00eaff; }
-        100% { box-shadow: 0 0 45px #00eaff; }
+    .swatch {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
-
-    .name {
-        margin-top: 20px;
-        font-size: 30px;
-        font-weight: bold;
-        text-shadow: 0 0 12px #00eaff;
+    .swatch.selected {
+      border-color: #fff;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px var(--accent);
     }
-
-    .info {
-        margin-top: 10px;
-        font-size: 18px;
-        opacity: 0.9;
+    .swatch[data-c="U"] { background: var(--white); }
+    .swatch[data-c="D"] { background: var(--yellow); }
+    .swatch[data-c="F"] { background: var(--green); }
+    .swatch[data-c="B"] { background: var(--blue); }
+    .swatch[data-c="L"] { background: var(--orange); }
+    .swatch[data-c="R"] { background: var(--red); }
+    /* Faces net */
+    .net-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
     }
-
-    /* Player nhạc với ảnh */
-    .music-player {
-        width: 90%;
-        max-width: 500px;
-        margin: 30px auto;
-        background: rgba(20, 25, 60, 0.8);
-        border-radius: 15px;
-        padding: 15px;
-        box-shadow: 0 0 20px rgba(0, 234, 255, 0.4);
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        transition: transform 0.3s;
+    .net-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
     }
-
-    body.light .music-player {
-        background: rgba(230, 230, 250, 0.9);
+    .face {
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      grid-template-rows: repeat(3, 28px);
+      gap: 3px;
+      padding: 4px;
+      background: #0b1220;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
-
-    .music-player:hover {
-        transform: translateY(-5px);
+    .face .cell {
+      border-radius: 5px;
+      border: 1px solid #0006;
+      cursor: pointer;
+      transition: transform 0.1s;
     }
-
-    .music-cover {
-        width: 70px;
-        height: 70px;
-        border-radius: 10px;
-        object-fit: cover;
-        border: 2px solid #00eaff;
+    .face .cell:active { transform: scale(0.92); }
+    .face-label {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
-
-    .music-info {
-        flex-grow: 1;
-        text-align: left;
+    .face-block { display: flex; flex-direction: column; align-items: center; }
+    /* Camera */
+    .cam-box {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto 12px;
+      aspect-ratio: 1;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
     }
-
-    .music-title {
-        font-size: 18px;
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: #00eaff;
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
     }
-
-    .music-controls {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+    #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
-
-    .music-controls button {
-        background: #00eaff;
-        border: none;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        color: #0b0f2f;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s;
+    .cam-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 10px;
     }
-
-    .music-controls button:hover {
-        background: #00b8cc;
-        transform: scale(1.1);
+    button, .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
     }
-
-    .volume-slider {
-        width: 80px;
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
-
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to   { opacity: 1; }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
     }
-    
-    /* Tuyết 3D */
-    .snowflake {
-        position: fixed;
-        top: -10px;
-        color: white;
-        opacity: 0.9;
-        font-size: 1em;
-        animation: fall linear infinite;
-        filter: drop-shadow(0 0 5px white);
-        z-index: 1;
+    button.danger {
+      background: #b91c1c;
+      color: #fff;
     }
-
-    @keyframes fall {
-        0% { transform: translateY(-10px); }
-        100% { transform: translateY(100vh); }
+    .face-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 10px 0;
     }
-</style>
+    .face-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .face-btn.active {
+      border-color: var(--accent);
+      background: #0c4a6e;
+    }
+    .face-btn.done {
+      border-color: var(--green);
+    }
+    /* Status & solution */
+    .status {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 8px 0;
+      min-height: 1.3em;
+    }
+    .status.error { color: #f87171; }
+    .status.ok { color: #4ade80; }
+    .solution-box {
+      background: #0b1220;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      word-break: break-word;
+      line-height: 1.6;
+      min-height: 60px;
+    }
+    .moves-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .move-chip {
+      background: #1e3a5f;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .color-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+  </style>
 </head>
-
 <body>
+  <h1>🧩 Giải Rubik 3×3</h1>
+  <p class="subtitle">Chọn màu thủ công hoặc quét bằng camera · Giải bằng thuật toán Kociemba</p>
 
-<!-- Nút Dark/Light -->
-<div id="themeToggle">🌓</div>
+  <div class="tabs">
+    <button class="tab active" data-tab="manual">Chọn màu</button>
+    <button class="tab" data-tab="camera">Camera</button>
+    <button class="tab" data-tab="solve">Giải</button>
+  </div>
 
-<!-- Nhạc nền -->
-<audio id="music" loop playsinline>
-    <source src="https://files.catbox.moe/bh17gi.mp4" type="audio/mpeg">
-</audio>
-
-<div class="container">
-    <!-- Ảnh bìa -->
-    <div class="cover-container">
-        <img class="cover-img" src="https://files.catbox.moe/ztvdri.jpeg" alt="Ảnh bìa">
+  <!-- MANUAL -->
+  <div id="panel-manual" class="panel active">
+    <div class="card">
+      <h2>1. Chọn màu đang dùng</h2>
+      <div class="palette" id="palette">
+        <div class="swatch selected" data-c="U" title="Trắng (U)"></div>
+        <div class="swatch" data-c="D" title="Vàng (D)"></div>
+        <div class="swatch" data-c="F" title="Xanh lá (F)"></div>
+        <div class="swatch" data-c="B" title="Xanh dương (B)"></div>
+        <div class="swatch" data-c="L" title="Cam (L)"></div>
+        <div class="swatch" data-c="R" title="Đỏ (R)"></div>
+      </div>
+      <div class="color-legend">
+        <span><i class="dot" style="background:var(--white)"></i> Trắng (U)</span>
+        <span><i class="dot" style="background:var(--yellow)"></i> Vàng (D)</span>
+        <span><i class="dot" style="background:var(--green)"></i> Xanh lá (F)</span>
+        <span><i class="dot" style="background:var(--blue)"></i> Xanh dương (B)</span>
+        <span><i class="dot" style="background:var(--orange)"></i> Cam (L)</span>
+        <span><i class="dot" style="background:var(--red)"></i> Đỏ (R)</span>
+      </div>
     </div>
-    
-    <!-- Avatar -->
-    <div class="avatar-container">
-        <img class="avatar" src="https://files.catbox.moe/ukdvs5.jpeg" alt="Avatar">
+
+    <div class="card">
+      <h2>2. Tô màu 6 mặt (ô giữa = màu tâm)</h2>
+      <p class="hint">Giữ khối với <b>Trắng trên</b>, <b>Xanh lá trước mặt</b>. Tô đúng màu từng sticker.</p>
+      <div class="net-wrap" id="net"></div>
+      <div class="actions">
+        <button class="secondary" id="btn-reset">Xóa hết</button>
+        <button class="secondary" id="btn-solved">Đặt trạng thái đã giải</button>
+      </div>
     </div>
-    
-    <!-- Thông tin -->
-    <div class="name">Vũ Phong</div>
-    <div class="info">Sống tại: Miss Em</div>
+  </div>
 
-    <!-- Player nhạc với ảnh -->
-    <div class="music-player">
-        <img class="music-cover" src="https://files.catbox.moe/6g6ego.jpeg" alt="Ảnh nhạc">
-        
-        <div class="music-info">
-            <div class="music-title">Bài hát yêu thích</div>
-            <div>Đang phát: Super Hero</div>
-        </div>
-        
-        <div class="music-controls">
-            <button id="playBtn">▶</button>
-            <button id="pauseBtn">❚❚</button>
-            <input type="range" min="0" max="100" value="70" class="volume-slider" id="volumeSlider">
-        </div>
+  <!-- CAMERA -->
+  <div id="panel-camera" class="panel">
+    <div class="card">
+      <h2>Quét từng mặt bằng camera</h2>
+      <p class="hint">Đưa một mặt vào khung 3×3, giữ yên, bấm <b>Chụp mặt</b>. Có thể sửa màu sau khi chụp.</p>
+      <div class="cam-box">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="cam-controls">
+        <button id="btn-start-cam">Bật camera</button>
+        <button id="btn-capture" class="secondary" disabled>Chụp mặt</button>
+        <button id="btn-stop-cam" class="danger" disabled>Tắt camera</button>
+      </div>
+      <div class="face-select" id="face-select">
+        <button class="face-btn active" data-face="U">U Trắng</button>
+        <button class="face-btn" data-face="R">R Đỏ</button>
+        <button class="face-btn" data-face="F">F Xanh lá</button>
+        <button class="face-btn" data-face="D">D Vàng</button>
+        <button class="face-btn" data-face="L">L Cam</button>
+        <button class="face-btn" data-face="B">B Xanh dương</button>
+      </div>
+      <p class="status" id="cam-status">Chưa bật camera</p>
     </div>
-</div>
+  </div>
 
-<script>
-// Auto play nhạc khi trang tải
-document.addEventListener("DOMContentLoaded", () => {
-    const music = document.getElementById("music");
-    const playBtn = document.getElementById("playBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const volumeSlider = document.getElementById("volumeSlider");
-    
-    // Đặt âm lượng mặc định
-    music.volume = volumeSlider.value / 100;
-    
-    // Thử phát nhạc tự động
-    setTimeout(() => { 
-        music.play().catch(() => {
-            console.log("Tự động phát nhạc bị chặn. Nhấn nút play để bắt đầu.");
-        }); 
-    }, 500);
-    
-    // Điều khiển phát nhạc
-    playBtn.addEventListener("click", () => {
-        music.play();
+  <!-- SOLVE -->
+  <div id="panel-solve" class="panel">
+    <div class="card">
+      <h2>Kiểm tra & Giải</h2>
+      <div class="status" id="validate-status">Nhấn kiểm tra để xem trạng thái hợp lệ</div>
+      <div class="actions">
+        <button class="secondary" id="btn-validate">Kiểm tra màu</button>
+        <button id="btn-solve" disabled>Giải Rubik</button>
+      </div>
+      <div id="solver-loading" class="loading" style="display:none">
+        <div class="spinner"></div>
+        <div>Đang khởi tạo bộ giải (lần đầu ~3–6 giây)...</div>
+      </div>
+      <div id="solution-area" style="display:none; margin-top:14px">
+        <h2>Lời giải (<span id="move-count">0</span> bước)</h2>
+        <div class="solution-box" id="solution-text"></div>
+        <div class="moves-list" id="moves-list"></div>
+        <p class="hint">
+          Ký hiệu: U = trên, D = dưới, F = trước, B = sau, L = trái, R = phải.<br>
+          ' = ngược chiều kim đồng hồ, 2 = xoay 180°.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js"></script>
+  <script>
+    // ===== Colors & state =====
+    const COLORS = {
+      U: { name: 'Trắng', hex: '#f8fafc', key: 'U' },
+      D: { name: 'Vàng', hex: '#facc15', key: 'D' },
+      F: { name: 'Xanh lá', hex: '#22c55e', key: 'F' },
+      B: { name: 'Xanh dương', hex: '#3b82f6', key: 'B' },
+      L: { name: 'Cam', hex: '#f97316', key: 'L' },
+      R: { name: 'Đỏ', hex: '#ef4444', key: 'R' },
+    };
+    const FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B']; // order for Cube.fromString
+    // state[face][0..8] = color key (U/D/F/B/L/R)
+    let state = {};
+    FACE_ORDER.forEach(f => {
+      state[f] = Array(9).fill(f); // default solved
     });
-    
-    pauseBtn.addEventListener("click", () => {
-        music.pause();
+
+    let currentColor = 'U';
+    let solverReady = false;
+    let currentCamFace = 'U';
+    let stream = null;
+
+    // ===== Tabs =====
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
     });
-    
-    volumeSlider.addEventListener("input", () => {
-        music.volume = volumeSlider.value / 100;
+
+    // ===== Palette =====
+    document.getElementById('palette').addEventListener('click', e => {
+      const s = e.target.closest('.swatch');
+      if (!s) return;
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected'));
+      s.classList.add('selected');
+      currentColor = s.dataset.c;
     });
-});
 
-/* ========== Dark / Light Mode ========== */
-const themeBtn = document.getElementById("themeToggle");
+    // ===== Build net =====
+    function cellColor(c) {
+      return COLORS[c]?.hex || '#333';
+    }
 
-if (localStorage.getItem("theme") === "light") {
-    document.body.classList.add("light");
-}
+    function buildNet() {
+      const net = document.getElementById('net');
+      net.innerHTML = '';
 
-themeBtn.onclick = () => {
-    document.body.classList.toggle("light");
+      // Layout:
+      //       [U]
+      // [L] [F] [R] [B]
+      //       [D]
+      const rows = [
+        [null, 'U', null, null],
+        ['L', 'F', 'R', 'B'],
+        [null, 'D', null, null],
+      ];
 
-    if (document.body.classList.contains("light"))
-        localStorage.setItem("theme", "light");
-    else
-        localStorage.setItem("theme", "dark");
-};
+      rows.forEach(row => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'net-row';
+        row.forEach(face => {
+          if (!face) {
+            const spacer = document.createElement('div');
+            spacer.style.width = '104px';
+            rowEl.appendChild(spacer);
+            return;
+          }
+          const block = document.createElement('div');
+          block.className = 'face-block';
+          const label = document.createElement('div');
+          label.className = 'face-label';
+          label.textContent = face + ' · ' + COLORS[face].name;
+          const faceEl = document.createElement('div');
+          faceEl.className = 'face';
+          faceEl.dataset.face = face;
+          for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.idx = i;
+            cell.style.background = cellColor(state[face][i]);
+            if (i === 4) {
+              // center fixed to face color for orientation
+              cell.style.outline = '2px solid #fff8';
+            }
+            cell.addEventListener('click', () => {
+              if (i === 4) return; // don't change center (orientation reference)
+              state[face][i] = currentColor;
+              cell.style.background = cellColor(currentColor);
+              updateFaceButtons();
+            });
+            faceEl.appendChild(cell);
+          }
+          block.appendChild(label);
+          block.appendChild(faceEl);
+          rowEl.appendChild(block);
+        });
+        net.appendChild(rowEl);
+      });
+    }
 
-/* ========== Tuyết 3D ========== */
-function snow3D() {
-    const snow = document.createElement("div");
-    snow.classList.add("snowflake");
-    snow.textContent = "❄";
+    function refreshNet() {
+      document.querySelectorAll('.face').forEach(faceEl => {
+        const face = faceEl.dataset.face;
+        faceEl.querySelectorAll('.cell').forEach((cell, i) => {
+          cell.style.background = cellColor(state[face][i]);
+        });
+      });
+      updateFaceButtons();
+    }
 
-    snow.style.left = Math.random() * 100 + "vw";
-    snow.style.fontSize = Math.random() * 14 + 10 + "px";
-    snow.style.animationDuration = Math.random() * 4 + 3 + "s";
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      FACE_ORDER.forEach(f => { state[f] = Array(9).fill(null); state[f][4] = f; });
+      refreshNet();
+    });
 
-    document.body.appendChild(snow);
-    setTimeout(() => snow.remove(), 6000);
-}
-setInterval(snow3D, 80);
-</script>
+    document.getElementById('btn-solved').addEventListener('click', () => {
+      FACE_ORDER.forEach(f => { state[f] = Array(9).fill(f); });
+      refreshNet();
+    });
 
+    // ===== Validation =====
+    function getFaceletString() {
+      // Cube.fromString expects UUUUUUUUU RRRRRRRRR FFFFFFFFF DDDDDDDDD LLLLLLLLL BBBBBBBBB
+      let s = '';
+      for (const f of FACE_ORDER) {
+        for (let i = 0; i < 9; i++) {
+          const c = state[f][i];
+          if (!c) return null;
+          s += c;
+        }
+      }
+      return s;
+    }
+
+    function countColors() {
+      const counts = { U:0, D:0, F:0, B:0, L:0, R:0 };
+      for (const f of FACE_ORDER) {
+        for (let i = 0; i < 9; i++) {
+          const c = state[f][i];
+          if (c) counts[c]++;
+        }
+      }
+      return counts;
+    }
+
+    function validate() {
+      const counts = countColors();
+      const missing = Object.values(counts).some(n => n !== 9);
+      const facelets = getFaceletString();
+      if (!facelets) {
+        return { ok: false, msg: 'Còn ô chưa tô màu. Hãy tô đủ 54 sticker.' };
+      }
+      if (missing) {
+        const detail = FACE_ORDER.map(f => `${COLORS[f].name}: ${counts[f]}`).join(', ');
+        return { ok: false, msg: 'Mỗi màu phải đúng 9 ô. Hiện tại: ' + detail };
+      }
+      // centers must match orientation
+      for (const f of FACE_ORDER) {
+        if (state[f][4] !== f) {
+          return { ok: false, msg: `Ô giữa mặt ${f} phải là màu ${COLORS[f].name} (định hướng khối).` };
+        }
+      }
+      try {
+        const cube = Cube.fromString(facelets);
+        // basic check: if fromString succeeds and we can try solve later
+        return { ok: true, msg: 'Cấu hình hợp lệ (mỗi màu 9 ô, tâm đúng). Có thể giải.', facelets };
+      } catch (e) {
+        return { ok: false, msg: 'Không tạo được trạng thái khối: ' + e.message };
+      }
+    }
+
+    document.getElementById('btn-validate').addEventListener('click', () => {
+      const r = validate();
+      const el = document.getElementById('validate-status');
+      el.textContent = r.msg;
+      el.className = 'status ' + (r.ok ? 'ok' : 'error');
+      document.getElementById('btn-solve').disabled = !r.ok || !solverReady;
+    });
+
+    // ===== Solver =====
+    function initSolver() {
+      const loadEl = document.getElementById('solver-loading');
+      loadEl.style.display = 'block';
+      // run in next tick so UI paints
+      setTimeout(() => {
+        try {
+          Cube.initSolver();
+          solverReady = true;
+          loadEl.style.display = 'none';
+          const r = validate();
+          document.getElementById('btn-solve').disabled = !r.ok;
+          document.getElementById('validate-status').textContent =
+            'Bộ giải đã sẵn sàng. ' + (r.ok ? r.msg : 'Hãy kiểm tra màu trước.');
+        } catch (e) {
+          loadEl.innerHTML = '<div class="status error">Lỗi khởi tạo solver: ' + e.message + '</div>';
+        }
+      }, 50);
+    }
+
+    document.getElementById('btn-solve').addEventListener('click', () => {
+      const r = validate();
+      if (!r.ok) {
+        document.getElementById('validate-status').textContent = r.msg;
+        document.getElementById('validate-status').className = 'status error';
+        return;
+      }
+      try {
+        const cube = Cube.fromString(r.facelets);
+        if (cube.isSolved()) {
+          document.getElementById('solution-area').style.display = 'block';
+          document.getElementById('solution-text').textContent = 'Khối đã được giải!';
+          document.getElementById('move-count').textContent = '0';
+          document.getElementById('moves-list').innerHTML = '';
+          return;
+        }
+        const alg = cube.solve();
+        const moves = alg.trim().split(/\s+/).filter(Boolean);
+        document.getElementById('solution-area').style.display = 'block';
+        document.getElementById('solution-text').textContent = alg;
+        document.getElementById('move-count').textContent = moves.length;
+        const list = document.getElementById('moves-list');
+        list.innerHTML = '';
+        moves.forEach(m => {
+          const chip = document.createElement('span');
+          chip.className = 'move-chip';
+          chip.textContent = m;
+          list.appendChild(chip);
+        });
+        document.getElementById('validate-status').textContent = 'Đã tìm lời giải.';
+        document.getElementById('validate-status').className = 'status ok';
+      } catch (e) {
+        document.getElementById('validate-status').textContent =
+          'Không giải được (có thể cấu hình không thể đạt được, ví dụ góc bị xoắn): ' + e.message;
+        document.getElementById('validate-status').className = 'status error';
+        document.getElementById('solution-area').style.display = 'none';
+      }
+    });
+
+    // ===== Camera =====
+    const video = document.getElementById('video');
+    const overlay = document.getElementById('overlay');
+    const octx = overlay.getContext('2d');
+
+    function updateFaceButtons() {
+      document.querySelectorAll('.face-btn').forEach(btn => {
+        const f = btn.dataset.face;
+        const filled = state[f].every(c => c);
+        btn.classList.toggle('done', filled);
+        btn.classList.toggle('active', f === currentCamFace);
+      });
+    }
+
+    document.getElementById('face-select').addEventListener('click', e => {
+      const btn = e.target.closest('.face-btn');
+      if (!btn) return;
+      currentCamFace = btn.dataset.face;
+      updateFaceButtons();
+    });
+
+    function drawOverlay() {
+      if (!video.videoWidth) return;
+      const w = overlay.width = video.clientWidth;
+      const h = overlay.height = video.clientHeight;
+      octx.clearRect(0, 0, w, h);
+      // 3x3 grid in center
+      const size = Math.min(w, h) * 0.72;
+      const x0 = (w - size) / 2;
+      const y0 = (h - size) / 2;
+      const cell = size / 3;
+      octx.strokeStyle = 'rgba(255,255,255,0.85)';
+      octx.lineWidth = 2;
+      for (let i = 0; i <= 3; i++) {
+        octx.beginPath();
+        octx.moveTo(x0 + i * cell, y0);
+        octx.lineTo(x0 + i * cell, y0 + size);
+        octx.stroke();
+        octx.beginPath();
+        octx.moveTo(x0, y0 + i * cell);
+        octx.lineTo(x0 + size, y0 + i * cell);
+        octx.stroke();
+      }
+      // sample dots
+      octx.fillStyle = 'rgba(56,189,248,0.9)';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const cx = x0 + (c + 0.5) * cell;
+          const cy = y0 + (r + 0.5) * cell;
+          octx.beginPath();
+          octx.arc(cx, cy, 4, 0, Math.PI * 2);
+          octx.fill();
+        }
+      }
+    }
+
+    let animId = null;
+    function loopOverlay() {
+      drawOverlay();
+      animId = requestAnimationFrame(loopOverlay);
+    }
+
+    document.getElementById('btn-start-cam').addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 720 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        document.getElementById('btn-capture').disabled = false;
+        document.getElementById('btn-stop-cam').disabled = false;
+        document.getElementById('cam-status').textContent = 'Camera đang chạy · Chọn mặt rồi bấm Chụp mặt';
+        loopOverlay();
+      } catch (e) {
+        document.getElementById('cam-status').textContent = 'Không mở được camera: ' + e.message;
+        document.getElementById('cam-status').className = 'status error';
+      }
+    });
+
+    document.getElementById('btn-stop-cam').addEventListener('click', () => {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      if (animId) cancelAnimationFrame(animId);
+      document.getElementById('btn-capture').disabled = true;
+      document.getElementById('btn-stop-cam').disabled = true;
+      document.getElementById('cam-status').textContent = 'Đã tắt camera';
+    });
+
+    // Color matching in RGB
+    const REF = {
+      U: [248, 250, 252],
+      D: [250, 204, 21],
+      F: [34, 197, 94],
+      B: [59, 130, 246],
+      L: [249, 115, 22],
+      R: [239, 68, 68],
+    };
+
+    function nearestColor(r, g, b) {
+      let best = 'U', bestD = Infinity;
+      for (const [k, [rr, gg, bb]] of Object.entries(REF)) {
+        const d = (r - rr) ** 2 + (g - gg) ** 2 + (b - bb) ** 2;
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      return best;
+    }
+
+    document.getElementById('btn-capture').addEventListener('click', () => {
+      if (!video.videoWidth) return;
+      // draw video frame to temp canvas (mirrored like preview)
+      const tmp = document.createElement('canvas');
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      tmp.width = vw;
+      tmp.height = vh;
+      const tctx = tmp.getContext('2d');
+      tctx.translate(vw, 0);
+      tctx.scale(-1, 1);
+      tctx.drawImage(video, 0, 0);
+
+      const size = Math.min(vw, vh) * 0.72;
+      const x0 = (vw - size) / 2;
+      const y0 = (vh - size) / 2;
+      const cell = size / 3;
+      const sampleR = cell * 0.18;
+
+      const faceColors = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const cx = x0 + (c + 0.5) * cell;
+          const cy = y0 + (r + 0.5) * cell;
+          const x1 = Math.max(0, Math.floor(cx - sampleR));
+          const y1 = Math.max(0, Math.floor(cy - sampleR));
+          const w = Math.floor(sampleR * 2);
+          const data = tctx.getImageData(x1, y1, w, w).data;
+          let rs = 0, gs = 0, bs = 0, n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            rs += data[i]; gs += data[i + 1]; bs += data[i + 2]; n++;
+          }
+          const col = nearestColor(rs / n, gs / n, bs / n);
+          faceColors.push(col);
+        }
+      }
+      // force center to face color (orientation)
+      faceColors[4] = currentCamFace;
+      state[currentCamFace] = faceColors;
+      refreshNet();
+      document.getElementById('cam-status').textContent =
+        `Đã chụp mặt ${currentCamFace} (${COLORS[currentCamFace].name}). Kiểm tra / sửa trên tab Chọn màu nếu cần.`;
+      document.getElementById('cam-status').className = 'status ok';
+      updateFaceButtons();
+    });
+
+    // ===== Init =====
+    buildNet();
+    updateFaceButtons();
+    // Start solver init when page loads
+    window.addEventListener('load', () => {
+      // show solve tab loading hint
+      initSolver();
+    });
+  </script>
 </body>
 </html>
